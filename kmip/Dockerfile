@@ -18,7 +18,10 @@ RUN mkdir /opt/certs /opt/polices
 
 RUN cp /opt/PyKMIP/examples/policy.json /opt/polices
 
+# Certificates are valid for 100 years, so the image never needs a rebuild for expiry.
 RUN cd /opt/certs && \
+    sed -i 's/days_valid=365/days_valid=36500/' /opt/PyKMIP/bin/create_certificates.py && \
+    grep -q 'days_valid=36500' /opt/PyKMIP/bin/create_certificates.py && \
     python3 /opt/PyKMIP/bin/create_certificates.py
 
 RUN echo "[server]\n\
